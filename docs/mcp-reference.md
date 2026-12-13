@@ -3,7 +3,7 @@
 Protocol-level reference for the `llmdebug` MCP server. Use this document when
 you are integrating a client, validating JSON contracts, or handling errors
 programmatically. For installation, workflow guidance, and tool overview, start
-with the [README MCP section](../README.md#mcp-server).
+with [Connect an MCP client](first-snapshot.md#connect-an-mcp-client).
 
 ## JSON Envelope Schema
 

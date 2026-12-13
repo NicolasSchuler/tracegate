@@ -1,7 +1,8 @@
 # Testing Guide
 
-Comprehensive guide to running, writing, and debugging tests in llmdebug.
-For first-time setup and quality-gate overview, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+For your first run, follow [the contributor guide](../CONTRIBUTING.md).
+The full suite also checks [local baseline files](quality-map.md#local-baseline-files)
+that a fresh clone omits.
 
 ## Quick Start
 

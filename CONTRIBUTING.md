@@ -1,4 +1,4 @@
-# Contributing to llmdebug
+# Contributing to TraceGate
 
 Code, tests, documentation, and benchmark improvements are all welcome.
 This guide covers local setup, repository quality gates, and the contribution
@@ -6,34 +6,29 @@ expectations used during review. If you're new to the project, start with the
 [README](README.md) for shipped behavior and interfaces, then use this document
 for the development workflow.
 
+For documentation changes, follow the [site workflow](docs/publishing.md).
+Run `just docs-check` for generated sections and `just docs-build` for the
+site, local links and anchors. Preview the result with `just docs-serve`.
+
 ## First-time setup
 
-The repository uses `uv` for environment management and `just` for common task
-wrappers.
-
-1. Install [`uv`](https://docs.astral.sh/uv/) and [`just`](https://just.systems/).
-2. Clone the repository.
-3. Install dependencies:
+Install [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/).
+Clone the repository and run these commands from its root.
 
 ```bash
-uv sync --group dev
-```
-
-4. Run the tests to verify your setup:
-
-```bash
-just test-quick
-```
-
-5. List available task recipes:
-
-```bash
+uv sync --locked --group dev
+uv run --locked python -m pytest -q tests/test_quickstart.py \
+  tests/test_documentation.py tests/test_study_reproduction.py
 just --list
 ```
 
-6. Find any command quickly: [`docs/runbook.md`](docs/runbook.md) is the canonical reference for all shell commands, `just` recipes, and CLI invocations across setup, quality, eval ops, and analysis.
+These tests exercise the offline example, documentation and study analysis.
+The [full quality checks](docs/quality-map.md#local-baseline-files) also
+expect files under `quality/` that are absent from a fresh clone.
 
-> **When adding or removing `just` recipes**, update the `Last verified:` date in `docs/runbook.md` so the runbook stays trustworthy.
+The [runbook](docs/runbook.md) lists commands for setup, quality checks,
+evaluation and analysis. When adding or removing a `just` recipe, update
+the commands and the `Last verified` date there.
 
 ## Local quality checks
 

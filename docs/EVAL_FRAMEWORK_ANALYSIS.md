@@ -1,5 +1,9 @@
 # Evaluation Framework: Metrics/Measurement Capabilities Analysis
 
+> **Historical note.** This document describes an earlier design. See the
+> [current harness](../evals/README.md) and [study protocol](study-protocol.md)
+> for commands and experimental settings.
+
 ## 1. EVAL RUNNER (`evals/run_eval.py`)
 
 ### Overview
@@ -666,7 +670,7 @@ The LLM doesn't directly invoke tools via MCP. Instead:
 ### File Path Summary for Instrumentation:
 
 ```
-/Users/nicolas/Documents/PhD/llmdebug/
+tracegate/
 ├── evals/
 │   ├── run_eval.py                          # Main orchestrator (11384 lines)
 │   │   ├── Lines 1667-2150: Run timing setup & progress

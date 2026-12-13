@@ -2,353 +2,118 @@
   <img src="docs/assets/tracegate.svg" width="345" alt="TraceGate">
 </h1>
 
-<p align="center">Structured debug snapshots for LLM-assisted debugging.</p>
+<p align="center">
+  <strong>Which parts of a failure should a repair model see?</strong>
+</p>
 
-> **Important analysis data note**
->
-> `analysis/analysis.ipynb` requires the large result files under `analysis/data/`.
-> They are not stored in this GitHub repository. Download the compressed data
-> archive from Zenodo DOI
-> [`10.5281/zenodo.19678467`](https://doi.org/10.5281/zenodo.19678467), then
-> unzip it from the `analysis/` directory so the archive's `data/` folder is
-> restored at `analysis/data/`.
->
-> The Zenodo dataset is not public yet, so fresh clones cannot reproduce the
-> notebook until the record is published or the archive is shared separately.
+<p align="center">
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="docs/replication.md">Reproduce results</a> ·
+  <a href="https://youtu.be/Gcr6A7tVBis">Watch the demo</a> ·
+  <a href="docs/publications.md">Cite TraceGate</a>
+</p>
 
----
+TraceGate captures what a Python program was doing when it failed. A repair
+backend might need just the traceback, the value of one variable, or a wider
+view of the call stack. TraceGate uses a policy to decide which evidence to
+share and how much budget to allow for an attempt. The backend proposes a
+patch, and the test result informs the next decision.
 
-TraceGate captures failure-time evidence — exception details, prioritized stack
-frames, local variables, and execution context — as a machine-readable artifact
-that works for both humans and coding agents. The goal is to make the **first
-failing run** useful, rather than reconstructing state after the fact.
+<p align="center">
+  <picture>
+    <source media="(max-width: 560px)" srcset="docs/assets/disclosure-small.svg">
+    <img src="docs/assets/disclosure.svg" width="730" alt="TraceGate selects failure evidence and budget. The backend proposes a patch and the harness tests it.">
+  </picture>
+</p>
 
-This artifact keeps the existing `llmdebug` Python package, CLI, import paths,
-and environment-variable names for compatibility.
+This repository accompanies two papers accepted in 2026.
 
-## The Debugging Loop
+| Paper | Artifact |
+| --- | --- |
+| [**ASE 2026** · A framework for policy-controlled failure evidence in LLM-assisted program repair](https://doi.org/10.1145/3832783.3834596) | [Ten-case demonstration](demo/ase2026/README.md) |
+| [**ISSRE 2026** · Policy-based disclosure of structured crash evidence for LLM-assisted debugging](https://doi.org/10.5445/IR/1000195694) | [Study protocol](docs/study-protocol.md) and [results](docs/replication.md#paper-results) |
 
-Without structured evidence, a typical loop looks like:
+## Start with one repair
 
-```
-fail → infer missing state → guess patch → rerun → repeat
-```
+A program prints `2` where the test expects `3`. The policy selects the
+crash frame and local variables on the first attempt. On the second it
+selects a wider view, and the tests pass. [Follow the recorded decisions](docs/worked-example.md)
+to see the evidence, token counts and outcomes without running a model.
 
-With TraceGate, the loop becomes:
+Two parts of the repository support that workflow.
 
-```
-fail → read snapshot → ranked hypotheses → minimal patch → verify
-```
+- **`llmdebug`** is the Python package, command-line tool and MCP server.
+  You can capture and inspect failures in your own project.
+- **[The evaluation harness](evals/README.md)** connects evidence and budget
+  policies to repair backends, runs tests and records attempts for analysis.
 
-## Installation
+## Check the research results
 
-```bash
-pip install 'llmdebug[cli]'   # Recommended: pytest plugin + CLI
-pip install llmdebug           # Core library + pytest plugin only
-pip install 'llmdebug[mcp]'    # MCP server for IDE integration
-```
-
-Other extras: `jupyter`, `toon`, `analysis`, `evals` — see [Configuration Reference](docs/configuration.md#installation-extras).
-
-## Quick Start
-
-Create and inspect a real example snapshot without pytest, Docker, a model, or
-research data:
-
-```bash
-llmdebug quickstart
-```
-
-The command writes one synthetic failure to `.llmdebug/`, displays the normal
-crash summary, and prints the exact `show` and `list` commands to run next. Use
-`llmdebug quickstart --dir <path>` to keep the example in another directory.
-
-### Pytest (automatic)
-
-Failing tests automatically create `.llmdebug/latest.json`:
+Download [`data.zip` from Zenodo](https://zenodo.org/records/19678467)
+(596 MB) to `analysis/data.zip` and [verify its checksum](docs/replication.md#get-the-data).
+From this checkout, use Python 3.10 or later to inspect the compressed
+results. No extraction, GPU or model endpoint is required.
 
 ```bash
-pytest                                  # Failures create .llmdebug/latest.json
-llmdebug                                # View crash summary
-llmdebug show --detail context          # Full context (git, env, repro command)
-llmdebug diff                           # Compare latest vs previous
+python3 analysis/reproduce.py --example
 ```
 
-### Decorator
-
-```python
-from llmdebug import SnapshotConfig, debug_snapshot
-
-cfg = SnapshotConfig(out_dir=".llmdebug", redaction_profile="ci")
-
-@debug_snapshot(config=cfg)
-def main():
-    data = load_data()
-    process(data)
-```
-
-### Context Manager
-
-```python
-from llmdebug import SnapshotConfig, snapshot_section
-
-cfg = SnapshotConfig(out_dir=".llmdebug", redaction_profile="prod")
-
-with snapshot_section("data_processing", config=cfg):
-    result = transform(data)
-```
-
-More entry points (production hooks, web middleware, Jupyter) in the [Configuration Reference](docs/configuration.md#capture-entry-points).
-
-## Start Here
-
-- **Use the package**: start with the quick start above, then the [Configuration Reference](docs/configuration.md), [CLI Reference](docs/cli-reference.md), and [MCP Reference](docs/mcp-reference.md).
-- **Contribute to the package**: read [Contributing](CONTRIBUTING.md), [Testing Guide](docs/testing-guide.md), and [Quality Map](docs/quality-map.md).
-- **Run evals locally or in Docker**: start with the [Eval Quickstart](docs/eval_quickstart.md), then [Eval Framework](evals/README.md), [Eval Configs](evals/configs/README.md), and the [Local/Docker Eval Runbook](docs/local_docker_eval_runbook.md).
-- **Find any command fast**: [Master Runbook](docs/runbook.md) — setup, quality, debug CLI, eval ops, analysis, and maintenance all in one place.
-- **Browse canonical docs first**: [Docs Index](docs/README.md) separates active product docs from dated research notes and analyses.
-
-## Research-Evaluation Reproduction
-
-This heavier workflow reproduces the research evaluation; it is not required to
-use the package. It assumes Docker, `uv`, and a local OpenAI-compatible model
-endpoint.
+For INTERVENOR with Qwen3.5-9B, **1,321 of 1,828** cases passed in the
+baseline. Of the 507 cases left unresolved, **161** passed in the
+additional pass.
 
 ```bash
-git clone <repository-url>
-cd llmdebug
-uv sync --group dev
-
-# Clone and provision external baseline repos/environments.
-bash baselines/setup_repos.sh
-bash baselines/setup_envs.sh
-
-# Build the eval Docker image with a one-case smoke run.
-LLMDEBUG_EVAL_BUILD=1 bash evals/docker/run_eval_docker.sh \
-  --patcher null \
-  --max-cases 1 \
-  --k 1
+python3 analysis/reproduce.py
 ```
 
-Start the LLM server separately with any OpenAI-compatible runtime (for example
-`llama.cpp`, vLLM, or a hosted-compatible local endpoint), then verify:
+Across 15 settings, the additional pass recovered **2,207 of 10,749**
+remaining case–setting pairs (20.5%). Each setting had its own residual set
+and extra repair budget. A passing test is the recorded success criterion.
+
+The [replication guide](docs/replication.md) maps logs to tables and figures
+and identifies [two counts that differ from the ISSRE preprint](docs/replication.md#paper-results).
+The [archive notes](docs/archive-notes.md) explain conflicting attempts and
+ten baseline successes that changed only a test file. For a fresh model run,
+use the [paired experiment guide](docs/new-experiment.md).
+
+## Try a snapshot
+
+From a current checkout with [uv](https://docs.astral.sh/uv/getting-started/installation/),
+run the offline example. The first invocation installs the locked dependencies.
 
 ```bash
-curl http://127.0.0.1:12000/v1/models
+uv run --locked --no-dev --extra cli llmdebug quickstart --dir .llmdebug/example
+uv run --locked --no-dev --extra cli llmdebug show --dir .llmdebug/example
 ```
 
-Run a default external baseline config:
+The deliberate `ZeroDivisionError` is the example working. The snapshot shows
+`total_latency_ms = 120` and `completed_requests = 0` beside the division.
+The example uses a separate directory to preserve your latest failure.
 
-```bash
-BASELINE=intervenor
-CONFIG=evals/configs/baseline_intervenor.template.toml
-RUN_ID=<baseline-run-id>
-MODEL=<model-name>
+[Capture your own failure](docs/first-snapshot.md) ·
+[Connect an MCP client](docs/first-snapshot.md#connect-an-mcp-client) ·
+[Read the CLI reference](docs/cli-reference.md)
 
-bash evals/docker/run_eval_docker.sh \
-  --config "$CONFIG" \
-  --baseline "$BASELINE" \
-  --run-id "$RUN_ID" \
-  --jobs 4 \
-  --openai-base-url http://127.0.0.1:12000/v1 \
-  --openai-model "$MODEL"
-```
+## Research materials
 
-For the other default baseline configs, use the matching template under
-`evals/configs/`: `baseline_ldb.template.toml`,
-`baseline_tracecoder.template.toml`, `baseline_lambda_rlm.template.toml`, or
-`baseline_rlm.template.toml`.
+| Resource | Permanent record |
+| --- | --- |
+| Camera-ready source | [Zenodo · 10.5281/zenodo.21649732](https://doi.org/10.5281/zenodo.21649732) |
+| Results and policy logs | [Zenodo · 10.5281/zenodo.19678467](https://doi.org/10.5281/zenodo.19678467) |
+| ASE screencast | [Zenodo · 10.5281/zenodo.22826462](https://doi.org/10.5281/zenodo.22826462) |
 
-Create a failed-case list from a completed run:
+The archived source preserves the camera-ready release. The current checkout
+includes the ZIP checker and an updated notebook. Record your Git revision
+along with the data DOI when reporting a reproduction.
 
-```bash
-uv run python -m evals.select_cases \
-  --results-jsonl "evals/results/${RUN_ID}.jsonl" \
-  --condition "$BASELINE" \
-  --mode failed \
-  --out "evals/results/${RUN_ID}.failed.txt"
-```
+## Credit and reuse
 
-Run the adaptive condition on those failed cases:
+TraceGate is the work of Nicolas Schuler, Balint Mate, Vincenzo Scotti and
+Raffaela Mirandola. See the [author lists and citations](docs/publications.md)
+for each paper, [BibTeX](docs/tracegate.bib) and the [software citation](CITATION.cff).
 
-```bash
-ADAPTIVE_RUN_ID=<adaptive-run-id>
+The code is available under the [MIT license](LICENSE). The evaluation data
+are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-bash evals/docker/run_eval_docker.sh \
-  --config "$CONFIG" \
-  --baseline "$BASELINE" \
-  --run-id "$ADAPTIVE_RUN_ID" \
-  --case-list-file "evals/results/${RUN_ID}.failed.txt" \
-  --openai-base-url http://127.0.0.1:12000/v1 \
-  --openai-model "$MODEL" \
-  --conditions layered_adaptive_llm \
-  --adaptive-max-helper-calls 1 \
-  --adaptive-budget-topup-max-calls 1 \
-  --adaptive-online-policy-mode on \
-  --adaptive-budget-policy-mode on \
-  --jobs 1
-```
-
-Run the fixed-evidence package config:
-
-```bash
-bash evals/docker/run_eval_docker.sh \
-  --config evals/configs/study_intervenor_fixed_evidence_v1.template.toml \
-  --run-id <fixed-evidence-run-id> \
-  --case-list-file "evals/results/${RUN_ID}.failed.txt" \
-  --openai-base-url http://127.0.0.1:12000/v1 \
-  --openai-model "$MODEL"
-```
-
-## Features
-
-- **Automatic capture** — pytest plugin, decorator, context manager, production hooks, web middleware
-- **Rich snapshots** — exception chain, prioritized frames, typed locals (array shapes, dtypes), source context
-- **Layered detail** — `crash` (~2K tokens) → `full` (~5K) → `context` (~10K) disclosure levels
-- **CLI inspection** — `quickstart`, `show`, `list`, `frames`, `diff`, `git-context`, `clean`
-- **Shareable exports** — `llmdebug export` generates single-file artifacts or redacted bundle reports for CI/team sharing
-- **MCP server** — 9 tools for Claude Code, Cursor, and other MCP-capable editors
-- **Hypothesis engine** — auto-generated ranked debugging hypotheses from snapshot patterns
-- **Privacy controls** — PII redaction profiles (`dev` / `ci` / `prod`), pattern-based redaction
-- **Jupyter integration** — cell-error banners + `%llmdebug` magic commands
-- **Compact formats** — `json_compact` (~40% smaller) and `toon` (~50% smaller) for LLM context
-
-## CLI
-
-```bash
-llmdebug quickstart                     # Create and inspect an offline example
-llmdebug                                # Latest snapshot (crash detail)
-llmdebug show --detail full             # All frames
-llmdebug show --detail context          # Everything (git, env, repro)
-llmdebug show --json --detail context   # JSON output
-llmdebug list                           # List snapshots
-llmdebug list --search "KeyError"       # Search indexed snapshot metadata
-llmdebug diff                           # Compare latest vs previous
-llmdebug export latest --format html    # Shareable HTML artifact
-llmdebug export --bundle-dir reports    # Redacted CI-safe bundle with manifest + index
-llmdebug clean -k 5                     # Keep 5 most recent
-```
-
-| Level | Content | ~Tokens |
-|-------|---------|---------|
-| `crash` (default) | Exception + crash frame | ~2K |
-| `full` | All frames + traceback | ~5K |
-| `context` | Everything (repro, git, env, coverage) | ~10K |
-
-Full reference: [docs/cli-reference.md](docs/cli-reference.md)
-
-## MCP Server
-
-```bash
-pip install 'llmdebug[mcp]'
-llmdebug-mcp  # Start the MCP server (stdio transport)
-```
-
-| Tool | Description |
-|------|-------------|
-| `llmdebug_diagnose` | Concise crash summary optimized for LLM consumption |
-| `llmdebug_show` | Full expanded JSON snapshot with detail level control |
-| `llmdebug_list` | List available snapshots with metadata |
-| `llmdebug_frame` | Detailed view of a specific stack frame |
-| `llmdebug_git_context` | On-demand enhanced git metadata for crash triage |
-| `llmdebug_diff` | Compare two snapshots to show what changed |
-| `llmdebug_rca_status` | Show latest RCA state for a session |
-| `llmdebug_rca_history` | Show RCA attempt history |
-| `llmdebug_rca_advance` | Manually advance RCA state machine |
-
-Claude Code configuration (`.mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "llmdebug": {
-      "command": "llmdebug-mcp"
-    }
-  }
-}
-```
-
-Tools only read and write under the server's working directory, or under
-`LLMDEBUG_MCP_ROOT` if set (add `"env": {"LLMDEBUG_MCP_ROOT": "/path/to/project"}`
-to the server entry); an `out_dir` outside it is rejected.
-
-Full reference: [docs/mcp-reference.md](docs/mcp-reference.md)
-
-## Output
-
-On failure, `.llmdebug/latest.json` stores a versioned `DebugSession` envelope:
-
-```json
-{
-  "schema_version": "2.1",
-  "kind": "llmdebug.debug_session",
-  "session": {
-    "name": "test_training_step",
-    "timestamp_utc": "2026-01-27T14:30:52Z"
-  },
-  "snapshot": {
-    "exception": {
-      "type": "ValueError",
-      "message": "operands could not be broadcast together..."
-    },
-    "frames": [
-      {
-        "file": "training.py",
-        "line": 42,
-        "function": "train_step",
-        "code": "output = model(x) + residual",
-        "locals": {
-          "x": {"shape": [32, 64], "dtype": "float32"},
-          "residual": {"shape": [32, 128], "dtype": "float32"}
-        }
-      }
-    ]
-  }
-}
-```
-
-## Configuration
-
-Prefer `config=SnapshotConfig(...)` for decorator/context-manager capture
-settings. Legacy flat kwargs still work temporarily but emit a
-`DeprecationWarning`. Pytest plugin settings can still be driven by environment
-variables:
-
-```bash
-LLMDEBUG_OUTPUT_FORMAT=json pytest          # Use pretty JSON
-LLMDEBUG_REDACTION_PROFILE=ci pytest        # Use CI redaction profile
-LLMDEBUG_INCLUDE_GIT=false pytest           # Disable git context
-```
-
-Full parameter reference, output formats, and redaction profiles:
-[docs/configuration.md](docs/configuration.md)
-
-## Documentation
-
-| Document | Description |
-|----------|-------------|
-| [Docs Index](docs/README.md) | Canonical docs map, grouped by reference, guides, ops, and research notes |
-| [Configuration Reference](docs/configuration.md) | Parameters, env vars, output formats, API surface |
-| [CLI Reference](docs/cli-reference.md) | Full CLI command reference |
-| [MCP Reference](docs/mcp-reference.md) | MCP server JSON schemas and parameters |
-| [Architecture](docs/architecture.md) | System layers, capture pipeline, and design decisions |
-| [Testing Guide](docs/testing-guide.md) | Test workflows, snapshot-driven debugging, and integration guidance |
-| [Troubleshooting](docs/troubleshooting.md) | Common setup/runtime failures and recovery steps |
-| [Eval Quickstart](docs/eval_quickstart.md) | Fastest copy-paste path for eval container builds, local model serving, and baseline/native runs |
-| [Eval Framework](evals/README.md) | Canonical starting point for running and interpreting evals |
-| [Eval Configs](evals/configs/README.md) | Ready-made eval templates and TOML config mapping |
-| [Local/Docker Eval Runbook](docs/local_docker_eval_runbook.md) | Canonical eval-ops guide for local model endpoints, Docker wrapper runs, and SWE-Bench scoring |
-| [Contributing](CONTRIBUTING.md) | Development setup and quality gates |
-| [Quality Map](docs/quality-map.md) | Which checks block package changes vs staged eval work |
-
-Dated research notes, experiment logs, and roadmap documents remain under
-`docs/`, but they are supporting material rather than the primary starting
-point for package usage or eval operations.
-
-## License
-
-MIT
-
-## Authors
-
-Anonymous for double-blind review.
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
+[Guidance for language models](llm.txt)

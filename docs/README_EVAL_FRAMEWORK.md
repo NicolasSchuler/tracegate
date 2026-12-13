@@ -1,5 +1,9 @@
 # LLMDebug Evaluation Framework - Comprehensive Guide
 
+> **Historical note.** This document describes an earlier design. See the
+> [current harness](../evals/README.md) and [study protocol](study-protocol.md)
+> for commands and experimental settings.
+
 This directory contains extensive documentation on the llmdebug evaluation framework and adaptive online learning system.
 For the canonical day-to-day quickstart and run contract, start with
 [`evals/README.md`](../evals/README.md); this document is the deep-dive companion index.

@@ -1,6 +1,7 @@
 # RCA Prompt Contract
 
-> **Date:** Unknown | **Status:** Current
+For tool schemas see the [MCP reference](mcp-reference.md). For an example
+with a failing test, see the [evidence-first workflow](evidence_first_protocol.md).
 
 This contract is used by `evals/run_eval.py` prompts and optional MCP `with_rca=true`
 responses to reduce debugging loops where an LLM repeatedly applies equivalent fixes

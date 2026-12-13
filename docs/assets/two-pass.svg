@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 224" role="img" aria-labelledby="title description">
+  <title id="title">INTERVENOR with Qwen3.5-9B</title>
+  <desc id="description">Of 1,828 cases, 1,321 passed in the baseline. Only the remaining 507 entered the additional pass. A further 161 passed and 346 were unresolved.</desc>
+  <style>
+    .paper { fill: #f3f6f5 }
+    svg { color: #17364a }
+    text { font: 16px system-ui, sans-serif; fill: currentColor }
+    .count { font-size: 30px; font-weight: 670; font-variant-numeric: tabular-nums }
+    .pass { fill: #006c60 }
+    .branch { stroke: #829ba8 }
+    .end { stroke: #007765 }
+    @media (max-width: 510px) {
+      text { font-size: 21px }
+      .count { font-size: 35px }
+    }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #152c39 }
+      svg { color: #ecf4f4 }
+      .pass { fill: #79e1c4 }
+      .branch { stroke: #93afbf }
+      .end { stroke: #66d9ba }
+    }
+  </style>
+  <rect class="paper" width="100%" height="100%" rx="10"/>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M132 113h22q20 0 20 20v16q0 20 20 20h27m-8-7 8 7-8 7" class="branch"/>
+    <path d="M154 113q20 0 20-20V75q0-20 20-20h27m-8-7 8 7-8 7" class="end"/>
+    <path d="M358 169h101m-8-7 8 7-8 7" class="branch"/>
+    <path d="M386 169q20 0 20-20V75q0-20 20-20h33m-8-7 8 7-8 7" class="end"/>
+  </g>
+  <text x="24" y="109" class="count">1,828</text>
+  <text x="24" y="134">cases</text>
+  <g class="pass">
+    <text x="242" y="51" class="count pass">1,321</text>
+    <text x="242" y="82" class="pass">passed baseline</text>
+    <text x="482" y="51" class="count pass">161</text>
+    <text x="482" y="82" class="pass">recovered</text>
+  </g>
+  <text x="242" y="165" class="count">507</text>
+  <text x="242" y="196">remaining</text>
+  <text x="482" y="165" class="count">346</text>
+  <text x="482" y="196">unresolved</text>
+</svg>

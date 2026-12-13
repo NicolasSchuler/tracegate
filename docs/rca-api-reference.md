@@ -56,43 +56,12 @@ Each action drives the state machine to a target state:
 | `verify` | `verified` |
 | `resolve` | `resolved` |
 
-### Transition Diagram
+### Example transition
 
-```mermaid
-stateDiagram-v2
-    [*] --> captured : capture
-
-    captured --> evidence_bound : bind_evidence
-    captured --> captured : capture
-
-    evidence_bound --> hypothesized : hypothesize
-    evidence_bound --> evidence_bound : bind_evidence
-
-    hypothesized --> planned : plan
-    hypothesized --> evidence_bound : bind_evidence
-    hypothesized --> hypothesized : hypothesize
-
-    planned --> changed : change
-    planned --> planned : plan
-    planned --> evidence_bound : bind_evidence
-
-    changed --> verified : verify
-    changed --> changed : change
-    changed --> evidence_bound : bind_evidence
-
-    verified --> resolved : resolve
-    verified --> evidence_bound : bind_evidence
-    verified --> planned : plan
-
-    resolved --> captured : capture
-    resolved --> evidence_bound : bind_evidence
-
-    stalled --> evidence_bound : bind_evidence
-    stalled --> hypothesized : hypothesize
-    stalled --> planned : plan
-
-    changed --> stalled : [loop protection]
-```
+Suppose a patch changes an index but the same test still fails. Record the
+verification, then use `bind_evidence` to cite the new output or `plan`
+to revise the next change. Use `resolve` only after successful verification.
+See the [action matrix](#action-matrix) for the other paths.
 
 ### Stall Detection
 

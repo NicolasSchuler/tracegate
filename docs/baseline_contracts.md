@@ -125,7 +125,8 @@ from paired statistics, so the comparison runs on the convertible subset and rep
 
 Runs recorded before this contract gave the baselines `case.description`
 (often a root-cause statement or bug-type label) while the native conditions
-never saw it; see the 2026-10-04 review findings before comparing them.
+never saw it. Account for this difference when interpreting the
+[historical results](study-protocol.md#what-a-fresh-run-can-establish).
 
 ## Current Integrations
 

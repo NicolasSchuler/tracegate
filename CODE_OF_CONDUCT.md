@@ -40,8 +40,7 @@ officially representing the project in public spaces.
 ## Reporting
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported through the anonymous review venue or the repository's private
-maintainer contact when one is available.
+reported privately to [Nicolas Schuler](mailto:schuler.nicolas@proton.me).
 
 All reports will be reviewed and investigated promptly and fairly.
 

@@ -1,78 +1,25 @@
-# Eval Baseline Callgraph
+# How a repair reaches its backend
 
-This note maps the callgraph for the eval conditions used in the comparison runs:
+A **condition** specifies the repair procedure. A **patcher** implements
+the backend that proposes a change. An adaptive condition can use an
+external backend, as in the [recorded INTERVENOR example](worked-example.md).
 
-- llmdebug-native: `base_repair`, `cot_repair`, `layered_adaptive_gated`, `layered_adaptive_llm`
-- external baselines: `ldb`, `intervenor`, `tracecoder`, `lambda_rlm`, `rlm`
+## From command to result
 
-The key structural split is:
+| Step | Where to look | What passes to the next step |
+| --- | --- | --- |
+| Resolve the run | `evals/run_eval.py`, `eval_main_setup.py` | Conditions, backend, configuration and case selection |
+| Prepare the attempt | `patcher_factory.py`, `eval_main_flow.py` | A patcher and an isolated case workspace |
+| Choose evidence | `eval_attempt_flow.py`, `eval_policy_online.py` | Permitted evidence and budget for adaptive conditions |
+| Request a patch | `native_openai_attempt_flow.py` or `patchers/baseline_patcher.py` | A proposed change with backend metadata |
+| Verify the change | `eval_patches.py`, `pytest_runner.py` | Patch application outcome and test result |
+| Record the result | `attempt_records.py`, `eval_recording.py` | Attempt records, policy decisions and any requested artifacts |
 
-- native conditions stay inside the generic eval harness and call a normal patcher directly
-- external baselines are normalized onto `--patcher baseline`, then routed through `BaselinePatcher` and a baseline-specific adapter
+## Backend routing
 
-## Mermaid Overview
-
-```mermaid
-flowchart TD
-    A[CLI args] --> B[main<br/>evals/run_eval.py]
-    B --> C[normalize baseline shorthand<br/>resolve conditions]
-    C --> D[make_patcher]
-    D --> E[_execute_eval_unit]
-    E --> F[copy case workdir]
-    F --> G[run_one_condition]
-
-    G --> H{condition family}
-
-    H --> I[base_repair / cot_repair]
-    I --> I1[monolithic prompt assembly]
-    I1 --> I2[base_repair: standard Stage-B prompt]
-    I1 --> I3[cot_repair: CoT preamble only]
-    I2 --> Z
-    I3 --> Z
-
-    H --> J[layered_adaptive_gated]
-    J --> J1[adaptive bookkeeping]
-    J1 --> J2[_adaptive_gate_should_invoke_helper]
-    J2 --> J3[optional Stage-A helper / snapshot evidence]
-    J3 --> J4[Stage-B prompt assembly]
-    J4 --> Z
-
-    H --> K[layered_adaptive_llm]
-    K --> K1[adaptive bookkeeping]
-    K1 --> K2[feature extraction + online policy]
-    K2 --> K3[action: skip_helper / invoke_helper / snapshot_lite / compact_then_patch / retry_helper...]
-    K3 --> K4[optional Stage-A helper / snapshot evidence]
-    K4 --> K5[Stage-B prompt assembly]
-    K5 --> Z
-
-    H --> L[ldb / intervenor / tracecoder / lambda_rlm / rlm]
-    L --> M[BaselinePatcher.propose_patch]
-    M --> N[load baseline_case_context.json]
-    N --> O[adapter.convert_case]
-    O --> P{adapter}
-    P --> P1[LDB adapter<br/>lower to HumanEval-like callable task<br/>subprocess into upstream LDB CLI]
-    P --> P2[INTERVENOR adapter<br/>copy workspace, run tests,<br/>teacher -> learner repair loop]
-    P --> P3[TraceCoder adapter<br/>write one-row dataset,<br/>subprocess into trace_learn_coder.py]
-    P --> P4[lambda-RLM adapter<br/>recursive reasoning backend<br/>subprocess into lambda-RLM]
-    P --> P5[RLM adapter<br/>recursive REPL backend<br/>subprocess into rlm]
-    P1 --> Q[adapter.extract_diff]
-    P2 --> Q
-    P3 --> Q
-    P4 --> Q
-    P5 --> Q
-    Q --> Z
-
-    Z[_propose_patch_with_snapshot_context<br/>patcher.propose_patch(...)] --> R[apply_diff]
-    R --> S[optional syntax preflight]
-    S --> T[run_pytest]
-    T --> U[record JSONL result + artifacts]
-```
-
-## Where The Branches Actually Happen
-
-- `--baseline <name>` is normalized in `evals/run_eval.py` onto `--patcher baseline`, a matching baseline condition, and default repo/env paths.
+- `--baseline <name>` resolves to `--patcher baseline`, a matching baseline condition, and default repo/env paths.
 - The generic per-case path is still shared until `run_one_condition(...)`.
-- `base_repair` and `cot_repair` share the same harness path. The meaningful delta is prompt text in `evals/eval_prompts.py`.
+- `base_repair` and `cot_repair` share the same harness path. The CoT path can include a planning transcript before patch generation.
 - Only `layered_adaptive_gated` and `layered_adaptive_llm` are treated as snapshot conditions.
 - All external baselines converge through `evals/patchers/baseline_patcher.py`, which reconstructs a `BaselineCaseContext` and then follows:
   `convert_case()` -> `run_repair()` -> `extract_diff()`.
@@ -101,7 +48,7 @@ flowchart TD
 ### `cot_repair`
 
 - Same as `base_repair` structurally.
-- Differs only by the chain-of-thought preamble in the repair prompt.
+- Uses planning guidance before proposing the patch. See the [template catalog](../evals/configs/README.md).
 
 ### `layered_adaptive_gated`
 

@@ -1,5 +1,9 @@
 # llmdebug — Architecture Diagrams
 
+> **Historical note.** This document describes an earlier design. See the
+> [current harness](../evals/README.md) and [study protocol](study-protocol.md)
+> for commands and experimental settings.
+
 Visual reference for the llmdebug codebase: core capture pipeline, RCA workflow,
 eval framework, and adaptive online learning.
 

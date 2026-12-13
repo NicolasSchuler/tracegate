@@ -1,8 +1,9 @@
 # Experiment Protocol: Cross-Baseline Comparison
 
-This document specifies the fair comparison protocol for ISSRE paper
-experiments.  All conditions — llmdebug's own and external baselines —
-run under identical constraints to ensure a valid head-to-head evaluation.
+This earlier design compares backends under shared constraints. The
+[accepted ISSRE study](../docs/study-protocol.md) evaluated additional
+repair attempts on the failures left by each backend. Follow the
+[replication guide](../docs/replication.md) for the published results.
 
 ## 1. Experimental Design
 

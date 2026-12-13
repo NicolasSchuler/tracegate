@@ -31,13 +31,14 @@ labels: bug
 
 ## Debug snapshot output (optional)
 
-<!-- If relevant, attach the output of: -->
-<!-- llmdebug show --json --detail context -->
+Please share only the relevant excerpt from `llmdebug show --detail crash`.
+Check local values, paths and source for credentials and personal information
+before posting. Follow SECURITY.md for a private vulnerability report.
 
 <details>
 <summary>Snapshot</summary>
 
-```json
+```text
 
 ```
 

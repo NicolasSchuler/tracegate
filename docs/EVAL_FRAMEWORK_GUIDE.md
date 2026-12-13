@@ -1,5 +1,9 @@
 # LLMDebug Evaluation Framework & Adaptive Online Learning
 
+> **Historical note.** This document describes an earlier design. See the
+> [current harness](../evals/README.md) and [study protocol](study-protocol.md)
+> for commands and experimental settings.
+
 ## 1. EVALUATION FRAMEWORK OVERVIEW
 
 ### High-Level Architecture

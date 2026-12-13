@@ -1,16 +1,15 @@
 # CLI Reference
 
-Full command reference for the `llmdebug` CLI. For a quick overview, see the
-[README](../README.md#cli).
-
-Requires the `cli` extra: `pip install 'llmdebug[cli]'`
+For an introduction, [inspect your first snapshot](first-snapshot.md).
+These commands assume the current checkout and an activated environment
+with the `cli` extra. You can also prefix each command with
+`uv run --locked --no-dev --extra cli` from the repository root.
 
 ## Commands
 
 ### quickstart
 
-Create one real synthetic failure snapshot and display it at the normal crash
-detail level:
+Capture a deliberate failure and inspect its crash frame.
 
 ```bash
 llmdebug quickstart
@@ -69,7 +68,7 @@ Compare two snapshots to see what changed between runs.
 
 ```bash
 llmdebug diff                           # Compare latest vs previous
-llmdebug diff #2 #1                     # Compare numbered entries from `llmdebug list`
+llmdebug diff '#2' '#1'                 # Compare numbered entries from `llmdebug list`
 llmdebug diff old.json new.json         # Compare specific files
 llmdebug diff --json                    # Output diff as JSON
 ```

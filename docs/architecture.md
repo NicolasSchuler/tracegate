@@ -1,148 +1,84 @@
-# Architecture
+# How TraceGate works
 
-## Overview
+TraceGate separates capturing a failure from deciding what to disclose.
+The `llmdebug` package records an exception, frames, source and local values.
+You can inspect that snapshot directly. In a repair experiment, the harness
+in `evals/` also decides which evidence reaches the backend.
 
-**TraceGate** is a Python debugging tool that captures structured debug snapshots
-optimised for LLM-assisted root-cause analysis. When an exception occurs the
-capture pipeline walks the stack, serializes frames and locals, applies
-redaction and detail-level filtering, and writes a self-contained JSON snapshot.
-A built-in RCA (Root Cause Analysis) state machine then lets an LLM agent—or a
-human—progress through an evidence-first debugging workflow, gated by
-configurable verification checks. The system is accessed through six thin
-interface surfaces: a `@debug_snapshot` decorator / `snapshot_section` context
-manager, a pytest plugin, a CLI, an MCP server for IDE agents, Jupyter
-integration, and web middleware.
+## How an adaptive attempt works
 
-## Layer Diagram
+![TraceGate selects failure evidence and budget, a backend proposes a patch, and the harness tests the result.](assets/disclosure.svg)
 
-The package protects its most important dependency boundary: reusable capture,
-analysis, and storage code must not import user-facing adapters. The internal
-application and storage modules are intentionally more pragmatic: coordinating
-services such as `output.py` may combine formatting, codecs, and persistence.
+1. **Capture.** The harness runs the case and collects the failing test output
+   and, when enabled, a structured snapshot. The traceback is available before
+   any additional helper call.
+2. **Choose evidence.** An optional informativeness check can skip the helper
+   when the traceback is sufficient. The gated condition uses rules. With
+   online control active, the helper policy selects a feasible action using
+   failure signals, budget and previous outcomes. An optional decision model
+   can advise on feasible actions.
+3. **Apply the action.** Some actions construct a small view directly, such
+   as a frame with local values. Others let a helper request more evidence.
+   The harness filters requests against the selected action. Logs distinguish
+   what was selected from what was executed and supplied.
+4. **Propose and verify.** The budget policy controls whether to raise an
+   attempt limit. The repair backend receives the permitted context and
+   proposes the patch. The harness applies it and reruns the tests.
+5. **Record feedback.** Results record the outcome and cost. The policy
+   event logs capture decisions and rewards for online learning and analysis.
 
-```mermaid
-graph TD
-    subgraph Interfaces
-        CLI[cli.py]
-        MCP[mcp_server.py<br/>mcp_rca.py · mcp_git_context.py<br/>mcp_contract.py · mcp_types.py]
-        PYTEST[pytest_plugin.py]
-        JUPYTER[jupyter_plugin.py]
-        MW[middleware.py<br/>ASGI / WSGI]
-        INITAPI["__init__.py<br/>@debug_snapshot · snapshot_section"]
-    end
+[Follow a recorded attempt](worked-example.md) or inspect the
+[backend routing](eval_baseline_callgraph.md) and
+[policy design](adaptive_online_policy_design.md). The
+[study protocol](study-protocol.md) specifies which options were active
+for the published experiments.
 
-    subgraph Application["Application and Core"]
-        CAP[capture.py]
-        SER[serialize.py]
-        FILT[detail_filter.py]
-        CFG[config.py]
-        HOOK[hooks.py]
-        ERR[error_categories.py · hypotheses.py]
-        SNAP[snapshot_types.py · snapshot_diff.py]
-        PRES["_presentation.py · _formatting.py<br/>_debug_session.py · _snapshot_loader.py"]
-        REDACT[redaction_policy.py]
-        GIT[git_context.py · coverage_context.py]
-        LOG[log_capture.py · async_context.py]
-        RCA_ENGINE[rca_engine.py · rca_transitions.py]
-        GATES[gates.py]
-        RCA_ID[rca_identity.py]
-        OUT[output.py<br/>snapshot repository coordinator]
-    end
+## Package interfaces
 
-    subgraph Infrastructure["Storage and Codecs"]
-        STATEDB[state_db.py]
-        RCA_STORE[rca_store.py · rca_backend.py]
-        JSON["_json.py · compact_keys.py<br/>toon_encoder.py"]
-    end
+The CLI, pytest and Jupyter plugins, web middleware, decorators, context
+managers and MCP server share the capture and presentation code. An
+optional root cause analysis (RCA) workflow records hypotheses and
+verification steps. It can be used independently of the evaluation harness.
 
-    CLI --> CAP
-    CLI --> PRES
-    MCP --> CAP
-    MCP --> RCA_ENGINE
-    PYTEST --> CAP
-    JUPYTER --> HOOK
-    MW --> CAP
-    INITAPI --> CAP
+## Package layers
 
-    CAP --> SER
-    CAP --> OUT
-    CAP --> FILT
-    RCA_ENGINE --> GATES
-    RCA_ENGINE --> RCA_ID
+Dependencies run from the interfaces into the application and its storage
+code. The core stays independent of the command line, plugins and MCP tools.
+For individual files, see the [module map](#module-map).
 
-    OUT --> STATEDB
-    RCA_STORE --> STATEDB
-    OUT --> JSON
-```
+| Layer | Responsibility | Example |
+| --- | --- | --- |
+| Interfaces | Translate a test failure or user request into a core operation | The pytest plugin passes an exception to capture. |
+| Application and core | Build the snapshot, filter views and evaluate RCA transitions | `capture.py` collects frames and `serialize.py` converts values. |
+| Storage and codecs | Persist snapshots and RCA history in the selected format | `output.py` coordinates encoding, file rotation and the SQLite index. |
 
-## Capture Pipeline
+## Capture pipeline
 
-Every snapshot flows through the same pipeline regardless of entry point:
-
-```mermaid
-flowchart LR
-    EXC((Exception<br/>raised)) --> CAP[capture.py<br/>Walk stack · collect<br/>frames · env · git]
-    CAP --> SER[serialize.py<br/>Safe-repr locals ·<br/>array stats · redact]
-    SER --> SESSION["_debug_session.py<br/>Build schema-versioned<br/>snapshot dict"]
-    SESSION --> OUT[output.py<br/>Write JSON · rotate ·<br/>update latest.json]
-    OUT --> DB[(state_db.py<br/>SQLite index)]
-    OUT -. read-time view .-> FILT[detail_filter.py<br/>Trim to detail level<br/>crash / full / context]
-
-    style EXC fill:#e74c3c,color:#fff
-    style DB fill:#3498db,color:#fff
-```
-
-**Key stages:**
+The capture path builds a versioned session before saving it. When you
+read that session, the CLI or MCP server can request a smaller view.
 
 | Stage | Module | What happens |
 |---|---|---|
 | **Capture** | `capture.py` | Walks the traceback, collects N frames, source context, locals, environment, git status, async context |
 | **Serialize** | `serialize.py` | Safe-repr of every local, array shape/stats extraction, PII redaction via compiled regex patterns |
 | **Session** | `_debug_session.py` | Assembles the schema-versioned snapshot dict, error categorisation, hypothesis suggestions |
-| **Filter** | `detail_filter.py` | Pure function that strips the snapshot to one of three disclosure levels (`crash` ≈ 2 K tokens, `full` ≈ 5 K, `context` ≈ 10 K) |
 | **Output** | `output.py` | Writes the snapshot file, maintains `latest.json` symlink, enforces `max_snapshots` rotation, indexes metadata into SQLite |
+| **Read** | `detail_filter.py` | Selects a `crash`, `full` or `context` view of the saved session |
 
-## RCA Workflow
+## RCA workflow
 
-The RCA subsystem models debugging as a state machine. An LLM agent (via MCP)
-or a human (via CLI) advances through states by submitting actions. Gate logic
-enforces evidence-first discipline.
+An agent or a person can submit actions through the [MCP tools](mcp-reference.md)
+or the [Python API](rca-api-reference.md). A typical investigation follows
+three steps.
 
-### State Machine
+1. Bind evidence from the captured failure and state a falsifiable hypothesis.
+2. Plan a change, apply it and record what the verification showed.
+3. Resolve the issue if the checks pass. If they fail, reconsider the
+   evidence or revise the plan.
 
-```mermaid
-stateDiagram-v2
-    [*] --> captured : capture
-
-    captured --> evidence_bound : bind_evidence
-    captured --> captured : capture (re-capture)
-
-    evidence_bound --> hypothesized : hypothesize
-    evidence_bound --> evidence_bound : bind_evidence (add more)
-
-    hypothesized --> planned : plan
-    hypothesized --> evidence_bound : bind_evidence (revise)
-    hypothesized --> hypothesized : hypothesize (refine)
-
-    planned --> changed : change
-    planned --> planned : plan (revise)
-    planned --> evidence_bound : bind_evidence (revise)
-
-    changed --> verified : verify
-    changed --> changed : change (amend)
-    changed --> evidence_bound : bind_evidence (revise)
-
-    verified --> resolved : resolve
-    verified --> evidence_bound : bind_evidence (retry)
-    verified --> planned : plan (retry)
-
-    resolved --> captured : capture (new issue)
-    resolved --> evidence_bound : bind_evidence (reopen)
-
-    stalled --> evidence_bound : bind_evidence
-    stalled --> hypothesized : hypothesize
-    stalled --> planned : plan
-```
+The [action matrix](rca-api-reference.md#action-matrix) lists the available
+next actions from each state, including how to reopen a resolved issue
+or recover from a stall.
 
 ### Gate Modes
 
@@ -199,42 +135,23 @@ attempts that bring no new evidence, hypothesis, plan or passing verification
 | `_json.py` / `compact_keys.py` | Infrastructure | JSON encoding, compact-key mapping |
 | `toon_encoder.py` | Infrastructure | TOON (text-optimised object notation) format encoder |
 
-## Key Design Decisions
+## Key design decisions
 
-- **Structured snapshots, not log dumps.** Every snapshot follows a versioned
-  JSON schema so downstream consumers (LLMs, dashboards, diffs) can parse
-  fields deterministically rather than scraping free-text tracebacks.
-
-- **Three disclosure levels.** A single capture produces one full snapshot;
-  `detail_filter` trims it at read time to `crash` (~2 K tokens), `full`
-  (~5 K), or `context` (~10 K). This lets an LLM start cheap and escalate only
-  when needed.
-
-- **Thin-interface / composable-core split.** Framework adapters (`cli.py`,
-  `mcp_server.py`, `pytest_plugin.py`, etc.) delegate to reusable capture,
-  serialization, presentation, RCA, and storage modules. Pure domain logic is
-  kept separate where it matters (`rca_engine.py`, `rca_transitions.py`, and
-  `gates.py`); capture and output are coordinating application services and do
-  perform I/O.
-
-- **Evidence-first RCA protocol.** The state machine enforces a discipline:
-  bind evidence → hypothesize → plan → change → verify → resolve. Gate modes
-  let teams tune strictness from "off" (no guardrails) through "strict"
-  (blocks premature fixes).
-
-- **Safe-by-default serialization.** `serialize.py` never calls `repr()` on
-  arbitrary objects directly; it uses size-bounded safe-repr, truncation limits,
-  and compiled-regex redaction to avoid leaking secrets or blowing up on large
-  data structures.
-
-- **SQLite with WAL for persistence.** `state_db.py` uses WAL mode with
-  busy-timeout retries so concurrent pytest workers, CLI reads, and MCP
-  queries don't block each other. File-lock coordination protects the snapshot
-  output directory.
-
-- **Redaction profiles.** Three built-in profiles (`dev`, `ci`, `prod`) apply
-  progressively stricter PII/secret scrubbing. A runtime warning fires if no
-  profile is set, nudging users toward safer defaults.
+- **One capture, several views.** A versioned JSON session stores the
+  failure. At read time `detail_filter.py` can return a crash frame, more
+  frames or captured context. These [detail levels](cli-reference.md#detail-levels)
+  control the output of the inspection tools. The repair harness separately
+  chooses what evidence to include in a model request.
+- **Bounded output and configurable redaction.** The serializer limits the
+  number of items and characters it records. It can call an object's `repr()`
+  before truncation. A custom representation may be expensive or contain
+  private data. The [redaction profiles](configuration.md#redaction-profiles)
+  describe which fields are filtered. Check the source snippets and local
+  values before sharing a snapshot.
+- **Shared storage.** SQLite stores snapshot metadata and RCA records.
+  `state_db.py` requests write-ahead logging and retries when the database
+  is busy. Multiple workers can still contend for a write. File locks
+  coordinate updates to the snapshot directory.
 
 ## Dependency Rules
 

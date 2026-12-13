@@ -14,7 +14,7 @@ See [`evals/README.md`](../README.md) for full eval documentation.
 | `openai_cot_repair.template.toml` | `cot_repair` | Native plan-then-patch: first-attempt repair planning transcript, then structured patching; also reachable via `baseline = "cot_repair"` |
 | `openai_cot_repair_fair_v2.template.toml` | `cot_repair` | Fairness-tuned native cot_repair lane: keeps thinking on, raises planner tokens to `2048` and Stage-B max tokens to `4096` |
 | `openai_adaptive_gated.template.toml` | `layered_adaptive_gated` | Adaptive control: rule-based helper gate with no learned controller |
-| `openai_adaptive.template.toml` | `layered_adaptive_llm` | Adaptive: LLM-driven helper/budget policies with LinUCB online learning |
+| `openai_adaptive.template.toml` | `layered_adaptive_llm` | LinUCB policies select the evidence action and budget tier |
 | `openai_adaptive_tuned.template.toml` | `layered_adaptive_llm` | Adaptive preset: tuned exploration, warmup, and decay while keeping baseline reward scaling |
 | `openai_adaptive_gated_aggressive.template.toml` | `layered_adaptive_gated` | Adaptive control variant: aggressive rule-based helper gate |
 | `openai_adaptive_gated_conservative.template.toml` | `layered_adaptive_gated` | Adaptive control variant: conservative rule-based helper gate |
@@ -51,11 +51,11 @@ See [`evals/README.md`](../README.md) for full eval documentation.
 | `openai_adaptive_probe_decision_model_features.template.toml` | `layered_adaptive_llm` | Probe preset: six decision-model diagnostic answers as LinUCB features |
 | `openai_adaptive_probe_decision_model_prior.template.toml` | `layered_adaptive_llm` | Probe preset: decision-model-guided warm-up plus a fading score prior on LinUCB |
 
-Files named `*.template.toml` must be copied and customised before use (set
-`run_id`, policy state paths, etc.). The `*.latest.toml` file is ready to use
-after setting `run_id`.
+Use a unique `run_id` and separate policy state for each run. Copy and
+customize a template or pass explicit [command-line overrides](../../docs/new-experiment.md).
+To reconstruct the published study, consult the [recorded settings](../../docs/study-protocol.md).
 
-Shared adaptive templates now ship with two paper-facing defaults:
+Current adaptive templates use these defaults.
 - helper score priors: templates don't set `online_action_score_biases`, so they use the one
   runtime default, `frame_only=-0.05,search_only=-0.10` (POL-07, decision D6). Each bias must
   stay within ±0.1 of the success reward; the templates used to set `-1.00`/`-0.50`, which
@@ -132,8 +132,8 @@ cannot be combined with `baseline_name`, `baseline_repo_dir`, or
 
 ## Exact Study Presets
 
-The `study_*.template.toml` files are the exact paper-facing matrix for the
-shared-augmentation baseline study:
+The `study_*.template.toml` files cover a separate
+[three-arm hybrid study](../../docs/baseline_hybrid_study_runbook.md).
 
 - `study_<baseline>_raw.template.toml`: raw baseline arm
 - `study_<baseline>_hybrid_canonical.template.toml`: hybrid arm with

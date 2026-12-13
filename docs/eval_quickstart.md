@@ -1,6 +1,7 @@
 # Eval Quickstart
 
-Last verified: March 26, 2026
+Use this guide to set up a new model run. You can
+[reproduce the archived counts](replication.md) without a model or Docker.
 
 > **Looking for a quick command?** See the [Master Runbook](runbook.md) for all commands across setup, quality, eval ops, and analysis in one place.
 

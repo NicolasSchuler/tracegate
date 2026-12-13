@@ -5,7 +5,12 @@ description = "TraceGate: structured debug snapshots for LLM-assisted debugging"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "Anonymous Authors" }]
+authors = [
+    { name = "Nicolas Schuler", email = "schuler.nicolas@proton.me" },
+    { name = "Balint Mate" },
+    { name = "Vincenzo Scotti" },
+    { name = "Raffaela Mirandola" },
+]
 keywords = ["debugging", "llm", "crash-reporting", "pytest"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -117,11 +122,11 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://example.com/tracegate"
-Repository = "https://example.com/tracegate/repository"
-Documentation = "https://example.com/tracegate/docs"
-Issues = "https://example.com/tracegate/issues"
-Changelog = "https://example.com/tracegate/changelog"
+Homepage = "https://n-schuler.dev/projects/tracegate/"
+Repository = "https://github.com/NicolasSchuler/tracegate"
+Documentation = "https://github.com/NicolasSchuler/tracegate/blob/main/docs/README.md"
+Issues = "https://github.com/NicolasSchuler/tracegate/issues"
+Changelog = "https://github.com/NicolasSchuler/tracegate/blob/main/CHANGELOG.md"
 
 [project.scripts]
 llmdebug = "llmdebug.cli:main"

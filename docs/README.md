@@ -1,46 +1,64 @@
-# Docs Index
+# TraceGate documentation
 
-Start here when you want the maintained documentation surface rather than the
-full `docs/` tree.
+TraceGate records the state of a failing Python program and controls how much
+of that evidence reaches a repair model. You can examine a real repair,
+check the results of the ISSRE study or use the snapshot tools independently.
 
-## Canonical Docs
+**[Follow one repair](worked-example.md)** ·
+**[Reproduce the results](replication.md)** ·
+**[Try the Python package](first-snapshot.md)**
 
-### Package Usage
+![The policy selects evidence and sets a budget. A repair backend proposes the patch, and test feedback informs the next decision.](assets/disclosure.svg)
 
-| Document | Purpose |
-|----------|---------|
-| [README](../README.md) | Product overview, installation, quick start, and main docs router |
-| [Configuration Reference](configuration.md) | Capture entry points, environment variables, output formats, and API surface |
-| [CLI Reference](cli-reference.md) | Command reference for `show`, `list`, `frames`, `diff`, `export`, and `git-context` |
-| [MCP Reference](mcp-reference.md) | MCP tool contracts, payload schemas, and error handling |
-| [Troubleshooting](troubleshooting.md) | Common runtime, plugin, locking, environment, release, and quality gate recovery steps |
+## Explore the research
 
-### Package Contribution
+| I want to… | Start here |
+| --- | --- |
+| Understand why one failing test matters | [Follow an indexing error through two attempts](worked-example.md) |
+| Check a published number | [Verify the ZIP and reproduce the tables](replication.md) |
+| Examine the ablations | [Compare repeated runs and fixed evidence](ablations.md) |
+| Check data quality | [Inspect conflicting attempts and test changes](archive-notes.md) |
+| Recreate the evaluation conditions | [Inspect the original study protocol](study-protocol.md) |
+| See the tool in action | [Watch or run the ASE demo](../demo/ase2026/README.md) |
+| Cite the study, tool or data | [Find the papers and archived materials](publications.md) |
 
-| Document | Purpose |
-|----------|---------|
-| [Contributing](../CONTRIBUTING.md) | Local setup, quality gates, and PR expectations |
-| [Testing Guide](testing-guide.md) | Test organization, workflows, fixtures, and CI guidance |
-| [Quality Map](quality-map.md) | Which checks are blocking for package code vs staged for eval code |
-| [Architecture](architecture.md) | Capture pipeline, module boundaries, and design decisions |
-| [TraceGate artwork](../logo/README.md) | Vector icons, transparent PNGs, avatars and the project wordmark |
-| [Baseline Adapters](baseline-adapters.md) | Adapter architecture, contract semantics, per-baseline mechanisms, and failure modes |
+## Use the Python package
 
-### Evals and Local/Docker Ops
+The package, command and integration names remain `llmdebug`.
+[Capture your first snapshot](first-snapshot.md), then use the
+[CLI](cli-reference.md) to inspect a frame or compare failures. For a coding
+assistant, [connect an MCP client](first-snapshot.md#connect-an-mcp-client)
+and follow the [evidence-first workflow](evidence_first_protocol.md).
 
-| Document | Purpose |
-|----------|---------|
-| [Master Runbook](runbook.md) | **All commands in one place** — setup, quality, debug CLI, eval ops, SWE-Bench, analysis, maintenance |
-| [Eval Quickstart](eval_quickstart.md) | Fastest copy-paste path for eval container builds, local model serving, and baseline/native runs |
-| [Eval Framework](../evals/README.md) | Canonical starting point for running and interpreting eval workflows |
-| [Eval Configs](../evals/configs/README.md) | Ready-made TOML templates and CLI/config mapping |
-| [Baseline Hybrid Study Runbook](baseline_hybrid_study_runbook.md) | Exact 15-run matrix for raw, hybrid-canonical, and hybrid-tuned baseline study arms |
-| [Local/Docker Eval Runbook](local_docker_eval_runbook.md) | Local model endpoints, Docker wrapper runs, and SWE-Bench official scoring |
-| [Adaptive Policy Reference](ADAPTIVE_POLICY_QUICK_REFERENCE.md) | LinUCB bandit parameters, action space, reward formula, and practical tuning guide |
+- [Configuration and capture](configuration.md) covers pytest, decorators,
+  Jupyter, middleware, output formats and redaction.
+- [MCP tools](mcp-reference.md), [root cause analysis API](rca-api-reference.md)
+  and [prompt contract](rca_prompt_contract.md) describe the agent interfaces.
+- [Troubleshooting](troubleshooting.md) and the [glossary](glossary.md)
+  explain common failures and terminology.
 
-## Research Notes
+## Run or extend an experiment
 
-The top-level `docs/` directory may also contain dated research notes,
-experiment plans, findings writeups, and roadmap documents. Those files are
-useful for historical context, but they are not the primary product or
-operations docs.
+[Run a small paired experiment](new-experiment.md) before scaling up.
+The [evaluation quickstart](eval_quickstart.md) covers native and external
+backends. The [local and Docker runbook](local_docker_eval_runbook.md)
+covers model serving and [SWE-bench scoring](swebench.md).
+
+| Topic | References |
+| --- | --- |
+| Conditions, cases and results | [Evaluation harness](../evals/README.md) · [Configuration templates](../evals/configs/README.md) |
+| Scoring, costs and diagnostics | [Analyze evaluation results](analyze-results.md) |
+| Evidence and budget decisions | [Policy reference](ADAPTIVE_POLICY_QUICK_REFERENCE.md) · [Policy design](adaptive_online_policy_design.md) |
+| External repair systems | [Baseline setup](../baselines/README.md) · [Adapters](baseline-adapters.md) · [Contracts](baseline_contracts.md) |
+| Control flow and alternative studies | [Backend routing](eval_baseline_callgraph.md) · [Three-arm hybrid study](baseline_hybrid_study_runbook.md) |
+
+## Contribute
+
+Read the [architecture](architecture.md) and [contributor guide](../CONTRIBUTING.md)
+for the code and [documentation workflow](publishing.md). The [command index](runbook.md),
+[testing guide](testing-guide.md) and [quality map](quality-map.md) cover local checks.
+For earlier experiments and superseded descriptions, see the [research notes](history.md).
+
+[Project README](../README.md) · [TraceGate artwork](../logo/README.md) ·
+[LLM guidance](../llm.txt) ·
+[Report a security issue](../SECURITY.md)

@@ -1,0 +1,112 @@
+[project]
+site_name = "TraceGate"
+site_description = "Documentation for Python failure snapshots, policy-controlled repair and reproduction of the ASE and ISSRE 2026 artifacts."
+site_url = "https://nicolasschuler.github.io/tracegate/"
+repo_url = "https://github.com/NicolasSchuler/tracegate"
+repo_name = "NicolasSchuler/tracegate"
+extra_css = ["docs/assets/tracegate.css"]
+extra_javascript = ["docs/assets/navigation.js"]
+copyright = "TraceGate · ASE and ISSRE 2026"
+nav = [
+  { "Start here" = [
+    { "Documentation" = "index.md" },
+    { "Follow one repair" = "docs/worked-example.md" },
+    { "Inspect your first snapshot" = "docs/first-snapshot.md" },
+    { "How TraceGate works" = "docs/architecture.md" },
+    { "Publications and citation" = "docs/publications.md" },
+  ]},
+  { "Research" = [
+    { "Reproduce the results" = "docs/replication.md" },
+    { "Study protocol" = "docs/study-protocol.md" },
+    { "Ablation checks" = "docs/ablations.md" },
+    { "Archive notes" = "docs/archive-notes.md" },
+    { "ASE demonstration" = "demo/ase2026/README.md" },
+    { "New paired experiment" = "docs/new-experiment.md" },
+  ]},
+  { "Python package" = [
+    { "Configuration" = "docs/configuration.md" },
+    { "Command line" = "docs/cli-reference.md" },
+    { "MCP tools" = "docs/mcp-reference.md" },
+    { "Evidence-first debugging" = "docs/evidence_first_protocol.md" },
+    { "Root cause analysis API" = "docs/rca-api-reference.md" },
+    { "Prompt contract" = "docs/rca_prompt_contract.md" },
+    { "Troubleshooting" = "docs/troubleshooting.md" },
+    { "Glossary" = "docs/glossary.md" },
+  ]},
+  { "Evaluation" = [
+    { "Set up an evaluation" = "docs/eval_quickstart.md" },
+    { "Harness reference" = "evals/README.md" },
+    { "Analyze results" = "docs/analyze-results.md" },
+    { "SWE-bench Lite and Pro" = "docs/swebench.md" },
+    { "Configuration templates" = "evals/configs/README.md" },
+    { "Local and Docker runs" = "docs/local_docker_eval_runbook.md" },
+    { "Adaptive policy" = "docs/ADAPTIVE_POLICY_QUICK_REFERENCE.md" },
+    { "Policy design" = "docs/adaptive_online_policy_design.md" },
+    { "External backends" = "baselines/README.md" },
+    { "Baseline adapters" = "docs/baseline-adapters.md" },
+    { "Adapter contracts" = "docs/baseline_contracts.md" },
+    { "Backend routing" = "docs/eval_baseline_callgraph.md" },
+    { "Three-arm hybrid study" = "docs/baseline_hybrid_study_runbook.md" },
+  ]},
+  { "Contribute" = [
+    { "Contributor guide" = "CONTRIBUTING.md" },
+    { "Documentation workflow" = "docs/publishing.md" },
+    { "Command index" = "docs/runbook.md" },
+    { "Testing" = "docs/testing-guide.md" },
+    { "Quality checks" = "docs/quality-map.md" },
+    { "Security" = "SECURITY.md" },
+    { "Code of conduct" = "CODE_OF_CONDUCT.md" },
+    { "Earlier designs" = [
+      { "Research notes" = "docs/history.md" },
+      { "Architecture sketches" = "docs/architecture-diagrams.md" },
+      { "Hierarchical bandits" = "docs/boad_architecture.md" },
+      { "Evaluation index" = "docs/README_EVAL_FRAMEWORK.md" },
+      { "Harness walkthrough" = "docs/EVAL_FRAMEWORK_GUIDE.md" },
+      { "Measurement analysis" = "docs/EVAL_FRAMEWORK_ANALYSIS.md" },
+      { "Metrics inventory" = "docs/METRICS_QUICK_REFERENCE.md" },
+    ]},
+  ]},
+]
+
+[project.theme]
+language = "en"
+font = false
+logo = "docs/assets/gate.svg"
+favicon = "docs/assets/gate.svg"
+features = [
+  "content.code.copy",
+  "navigation.tabs",
+  "navigation.footer",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+attr_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.highlight.anchor_linenums = false
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}
+pymdownx.tasklist.custom_checkbox = true

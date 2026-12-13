@@ -4,14 +4,16 @@ Last verified: March 29, 2026
 
 > **Looking for a quick command?** See the [Master Runbook](runbook.md) for all commands across setup, quality, eval ops, and analysis in one place.
 
-This is the exact execution path for the paper-facing three-arm baseline study:
+This runbook compares three configurations per backend. For the 15
+model–backend settings in the ISSRE study, see the [study protocol](study-protocol.md)
+and [replication guide](replication.md). The three arms here are
 
 - `raw baseline`
 - `hybrid-canonical` using `baseline_hybrid_guidance_mode = "fair_v1"`
 - `hybrid-tuned` using `baseline_hybrid_guidance_mode = "tuned_v1"`
 
-The runbook assumes the shipped `study_*.template.toml` presets under
-[`evals/configs`](../evals/configs).
+The runbook assumes the shipped `study_*.template.toml` presets in the
+[configuration catalog](../evals/configs/README.md).
 
 ## Guardrails
 

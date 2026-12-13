@@ -14,8 +14,9 @@ Security fixes are applied to the latest release on `main`.
 
 Please do not open a public issue for security vulnerabilities.
 
-Report privately through the anonymous review venue or the repository's private
-security contact when one is available.
+Contact [Nicolas Schuler](mailto:schuler.nicolas@proton.me) privately.
+Remove secrets, personal data and unrelated source code from any example
+or snapshot you include.
 
 Please include:
 

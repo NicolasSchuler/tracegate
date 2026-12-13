@@ -48,10 +48,10 @@ jobs:
         uses: taiki-e/install-action@just
 
       - name: Verify Python version
-        run: uv python install $PYTHON_VERSION && uv run --python $PYTHON_VERSION python -c "import sys; print(sys.version)"
+        run: uv python install "$PYTHON_VERSION" && uv run --python "$PYTHON_VERSION" python -c "import sys; print(sys.version)"
 
       - name: Install dependencies
-        run: uv sync --group dev --python $PYTHON_VERSION
+        run: uv sync --group dev --python "$PYTHON_VERSION"
 
       # Ruff linter + format check (fast, deterministic).
       - name: Lint
@@ -60,6 +60,15 @@ jobs:
       # Pyright strict-mode type check.
       - name: Type check
         run: just typecheck
+
+      - name: Build the documentation and check the offline example
+        if: matrix.python-version == '3.13'
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/tracegate-cli
+        run: |
+          just docs-build
+          uv run --locked --no-dev --extra cli llmdebug quickstart --dir .llmdebug/example
+          uv run --locked --no-dev --extra cli llmdebug show --dir .llmdebug/example
 
       # Tests without coverage — coverage is enforced once in the quality job.
       - name: Run tests

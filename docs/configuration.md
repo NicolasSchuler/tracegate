@@ -1,19 +1,30 @@
 # Configuration Reference
 
 This document covers all capture entry points, parameters, output formats, and
-API surface for `llmdebug`. For a quick overview, see the [README](../README.md).
+API surface for `llmdebug`. To try the examples, [capture a snapshot](first-snapshot.md).
 
 ## Installation Extras
 
+From the source checkout, use `uv sync --locked --no-dev` for the core
+library and pytest plugin. Supply one or more `--extra` options in the
+same command to keep those extras together.
+
+| Extra | Adds |
+| --- | --- |
+| `cli` | Command-line inspection and export |
+| `mcp` | MCP server for editors and agents |
+| `jupyter` | IPython integration for capturing errors |
+| `toon` | TOON output encoding |
+| `analysis` | pandas and seaborn for [notebook reanalysis](replication.md#run-the-notebook) |
+| `evals` | Additional dependencies for the [source evaluation harness](../evals/README.md) |
+
 ```bash
-pip install llmdebug              # Core library + pytest plugin
-pip install 'llmdebug[cli]'       # + Click-based CLI (recommended)
-pip install 'llmdebug[mcp]'       # + MCP server for IDE integration
-pip install 'llmdebug[jupyter]'   # + Jupyter/IPython integration
-pip install 'llmdebug[toon]'      # + TOON output format
-pip install 'llmdebug[analysis]'  # + pandas/seaborn notebook analysis
-pip install 'llmdebug[evals]'     # + Eval harness dependencies
+uv sync --locked --no-dev --extra cli --extra mcp
 ```
+
+For the notebook, include the development group for kernel and execution
+support. A wheel installation alone does not include the repository's
+`analysis/` or `evals/` directories.
 
 ## Capture Entry Points
 

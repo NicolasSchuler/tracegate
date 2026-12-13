@@ -1,5 +1,9 @@
 # Hierarchical Bandit Architecture for Adaptive Debugging
 
+> **Historical note.** This document describes an earlier design. See the
+> [current harness](../evals/README.md) and [study protocol](study-protocol.md)
+> for commands and experimental settings.
+
 This document describes the hierarchical bandit architecture used in llmdebug's
 adaptive eval conditions (`layered_adaptive_gated`, `layered_adaptive_llm`) and
 its relationship to BOAD (Bandit Optimization for Autonomous Debugging).

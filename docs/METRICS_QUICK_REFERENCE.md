@@ -1,5 +1,9 @@
 # Evaluation Framework Metrics - Quick Reference
 
+> **Historical note.** This document describes an earlier design. See the
+> [current harness](../evals/README.md) and [study protocol](study-protocol.md)
+> for commands and experimental settings.
+
 ## All Current Metrics Tracked
 
 ### Per-Attempt Timing (in JSONL records)

@@ -1,4 +1,7 @@
-# External Baselines for ISSRE Paper Experiments
+# External repair backends
+
+This guide covers all supported adapters. See the [study protocol](../docs/study-protocol.md)
+for the subset used in the ISSRE evaluation.
 
 This directory contains adapter infrastructure for running external
 debugging/repair baselines under the **same protocol** as llmdebug's own

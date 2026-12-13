@@ -4,10 +4,23 @@ This guide maps the repository's local and CI quality checks to the parts of
 the codebase they protect. Use it alongside [CONTRIBUTING.md](../CONTRIBUTING.md)
 when deciding which commands to run before a PR.
 
+## Local baseline files
+
+A fresh clone omits `quality/`. The repository treats that directory as
+local, while `tests/test_quality_gate_contract.py` and the coverage checks
+still expect its README and three baseline files. A missing baseline can
+therefore fail `just test-quick` or `just quality` before any comparison
+takes place. Report the missing file separately from a measured regression.
+A newly measured value cannot stand in for the previous baseline.
+
+The [documentation checks](publishing.md#check-the-result), offline
+example and [study reproduction](replication.md) work without these files.
+
 ## Quick command map
 
 | Command | Scope | Blocking? | Notes |
 |---------|-------|-----------|-------|
+| `just docs-build` | Public pages, local links, anchors and assets | Yes | Runs on Python 3.13 in CI alongside the offline example |
 | `just check` | `src/llmdebug` + default tests | Yes | Fastest full pre-PR pass |
 | `just quality` | Repo-wide quality contract | Yes | Mirrors the shared GitHub quality gate, including eval lint |
 | `just baseline-boundary-coverage` | Baseline patch seam modules | Yes | Focused per-module coverage gate for adapter-to-harness patch flow |

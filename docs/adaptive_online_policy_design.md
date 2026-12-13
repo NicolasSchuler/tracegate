@@ -1,6 +1,7 @@
-# Adaptive Online Policy Design (P2.2 bootstrap)
+# Adaptive online policy design
 
-> **Date:** Unknown | **Status:** Current
+For the historical parameters used in the ISSRE experiments, see the
+[recorded settings](study-protocol.md#settings-recorded-in-april-2026).
 
 ## Goal
 Learn helper-invocation decisions online during `layered_adaptive_llm` runs, instead of relying on fixed heuristics.

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236" role="img" aria-labelledby="title description">
+  <title id="title">Two adaptive attempts on the same indexing failure</title>
+  <desc id="description">The first attempt supplied a crash frame and locals and failed. The second supplied a wider snapshot and passed. The budget multiplier remained one.</desc>
+  <style>
+    .paper { fill: #f3f6f5 }
+    svg { color: #17364a }
+    text { font: 17px system-ui, sans-serif; fill: currentColor }
+    .heading { font-size: 21px; font-weight: 680 }
+    .pass { color: #006c60 }
+    .fail { color: #9c4221 }
+    .muted { stroke: #829ba8 }
+    @media (max-width: 510px) {
+      text { font-size: 24px }
+      .heading { font-size: 27px }
+    }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #152c39 }
+      svg { color: #ecf4f4 }
+      .pass { color: #79e1c4 }
+      .fail { color: #ffb79b }
+      .muted { stroke: #93afbf }
+    }
+  </style>
+  <rect class="paper" width="100%" height="100%" rx="10"/>
+  <defs>
+    <g id="frame" fill="none" stroke="currentColor">
+      <rect width="146" height="22" rx="3" stroke-width="1.5"/>
+      <path d="M11 11h28m10 0h62m11 0h12" stroke-linecap="round" stroke-width="4"/>
+    </g>
+  </defs>
+  <g text-anchor="middle">
+    <text x="158" y="34" class="heading">Attempt 1</text>
+    <text x="482" y="34" class="heading">Attempt 2</text>
+    <text x="158" y="156">Crash frame and locals</text>
+    <text x="482" y="156">Wider snapshot</text>
+    <text x="158" y="206" class="heading fail">Tests fail</text>
+    <text x="482" y="206" class="heading pass">Tests pass</text>
+  </g>
+  <g class="fail">
+    <use href="#frame" x="85" y="78"/>
+    <path d="M85 62h146m-146 54h146" fill="none" stroke-width="1.5" stroke-dasharray="4 4" class="muted"/>
+  </g>
+  <g class="pass">
+    <use href="#frame" x="409" y="51"/>
+    <use href="#frame" x="409" y="78"/>
+    <use href="#frame" x="409" y="105"/>
+  </g>
+  <path d="M274 89h92m-9-8 9 8-9 8" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M225 199h190" class="muted" stroke-dasharray="3 5" stroke-width="2"/>
+</svg>

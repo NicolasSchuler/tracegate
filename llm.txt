@@ -1,0 +1,33 @@
+# TraceGate
+
+> TraceGate is a research artifact for LLM-assisted program repair. It records Python failures and uses policies to control the evidence and budget available to an existing repair backend.
+
+The Python package, command and MCP server retain the names `llmdebug` and `llmdebug-mcp`. The package captures exception details, prioritized frames, source and local values. It supports pytest, decorators, context managers, Jupyter and web middleware. Use the CLI or MCP to inspect and compare snapshots. Treat paths, code, prompts, environment data and local values as sensitive even after redaction. Start with crash detail and request more only when needed.
+
+The source checkout adds the evaluation harness, case suite, policy controllers, baseline adapters and analysis. In an adaptive run, a policy selects the permitted evidence action. The harness filters helper requests and enforces the decision. A separate policy can adjust the attempt budget. The backend proposes a patch. The harness runs the tests and logs results, costs and policy events.
+
+## Start here
+
+- [Documentation](docs/README.md) maps tasks to maintained guides.
+- [First snapshot](docs/first-snapshot.md) runs `uv run --locked --no-dev --extra cli llmdebug quickstart --dir .llmdebug/example` from a current checkout. The deliberate ZeroDivisionError is expected.
+- [One recorded repair](docs/worked-example.md) follows two evidence decisions without inference.
+- [Architecture](docs/architecture.md) explains the package and evaluation harness boundaries.
+
+## Research and reproduction
+
+- [Papers and citation](docs/publications.md) distinguishes the ASE 2026 tool paper, ISSRE 2026 research preprint, camera-ready software and data.
+- [Replication guide](docs/replication.md) maps tables and figures to the [public ZIP](https://doi.org/10.5281/zenodo.19678467). Verify its checksum, then run `python3 analysis/reproduce.py --example`. Expect 161 recoveries out of 507 baseline failures. Read the two Table III discrepancies before quoting counts.
+- [Ablation checks](docs/ablations.md) compare repeated baselines and fixed evidence. Report which token total is the denominator. The five randomized adaptive runs are unverified.
+- [Archive notes](docs/archive-notes.md) explain conflicting attempts and ten CoT baseline successes where only a test file changed. Keep the notebook's counting rules when reproducing the results.
+- [Study protocol](docs/study-protocol.md) explains the original settings. Current defaults differ. A recorded test pass measures success on those tests. The additional pass spends extra budget on residual failures.
+- [ASE demonstration](demo/ase2026/README.md) uses ten selected cases and warm-started policies. Its outcomes do not estimate the published recovery rate.
+- [New experiments](docs/new-experiment.md) generate fresh results with a configured model endpoint. Keep these separate from reanalysis of archived logs.
+
+## Reference
+
+- [Capture and privacy](docs/configuration.md) covers settings, integrations and redaction.
+- [CLI](docs/cli-reference.md) covers inspection, comparison and export.
+- [MCP](docs/mcp-reference.md) documents tool arguments, response envelopes and errors.
+- [Evaluation harness](evals/README.md) documents conditions, records and scoring.
+- [Adaptive policies](docs/ADAPTIVE_POLICY_QUICK_REFERENCE.md) explain available actions and current defaults.
+- [Troubleshooting](docs/troubleshooting.md) covers local failures and configuration issues.

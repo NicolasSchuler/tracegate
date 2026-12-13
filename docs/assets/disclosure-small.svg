@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 237" role="img" aria-labelledby="title description">
+  <title id="title">How TraceGate controls evidence</title>
+  <desc id="description">TraceGate selects failure evidence and budget. A repair backend proposes the patch. Test feedback informs the next decision.</desc>
+  <style>
+    svg { color: #17364a }
+    text { font: 14px system-ui, sans-serif; fill: currentColor }
+    .paper { fill: #f3f6f5 }
+    .heading { font-size: 16px; font-weight: 680 }
+    .gate { color: #006c60 }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #ecf4f4 }
+      .paper { fill: #152c39 }
+      .gate { color: #79e1c4 }
+    }
+  </style>
+  <rect class="paper" width="100%" height="100%" rx="9"/>
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="23" cy="27" r="5"/>
+    <path d="M23 33v46m0 22v42M18 73l5 6 5-6m-10 64 5 6 5-6"/>
+    <path class="gate" d="M29 81h-9v17h9m-15-9h19l-4-4m4 4-4 4"/>
+    <circle cx="23" cy="154" r="5"/>
+    <path class="gate" d="M23 160v41q0 11 11 11h7m-6-5 6 5-6 5"/>
+  </g>
+  <text x="44" y="32" class="heading">Failure</text>
+  <text x="44" y="53">Traceback, frames and local values</text>
+  <text x="44" y="95" class="heading gate">TraceGate</text>
+  <text x="44" y="116">Select evidence and set the budget</text>
+  <text x="44" y="159" class="heading">Repair and test</text>
+  <text x="44" y="180">Propose a patch and rerun tests</text>
+  <text x="51" y="217" class="gate">Use feedback for the next decision</text>
+</svg>

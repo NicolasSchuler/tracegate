@@ -1,6 +1,10 @@
 # Master Runbook
 
-Last verified: July 12, 2026
+Last verified: December 13, 2026 (documentation recipes and archived counts).
+
+For the 2026 research artifact, use the [replication guide](replication.md),
+[study protocol](study-protocol.md) and [ASE demonstration](../demo/ase2026/README.md).
+For the documentation site, see the [publishing guide](publishing.md).
 
 All shell commands, `just` recipes, and CLI invocations in one place.
 For detailed prose, context, and config examples, follow the cross-references.
@@ -16,6 +20,8 @@ For detailed prose, context, and config examples, follow the cross-references.
 | Full Docker/local eval ops | [local_docker_eval_runbook.md](local_docker_eval_runbook.md) |
 | Baseline hybrid study matrix | [baseline_hybrid_study_runbook.md](baseline_hybrid_study_runbook.md) |
 | Eval framework & case contract | [../evals/README.md](../evals/README.md) |
+| Analysis and reporting | [analyze-results.md](analyze-results.md) |
+| SWE-bench Lite and Pro | [swebench.md](swebench.md) |
 | Baseline adapters | [baseline-adapters.md](baseline-adapters.md) |
 | Testing guide | [testing-guide.md](testing-guide.md) |
 | Troubleshooting | [troubleshooting.md](troubleshooting.md) |
@@ -61,12 +67,10 @@ just eval-two-pass-summary <base_run_id> <rescue_run_id>
 ### Package installation
 
 ```bash
-pip install 'llmdebug[cli]'          # pytest plugin + CLI (recommended)
-pip install llmdebug                  # core + pytest plugin only
-pip install 'llmdebug[mcp]'          # MCP server for IDE integration
-pip install 'llmdebug[jupyter]'      # Jupyter/IPython plugin
-pip install 'llmdebug[toon]'         # TOON output format
-pip install 'llmdebug[evals]'        # eval dataset importers (HuggingFace)
+# From a source checkout, select the extras you want in one command.
+uv sync --locked --no-dev --extra cli --extra mcp
+# For the research notebook, use the kernel and analysis dependencies.
+uv sync --locked --group dev --extra analysis
 ```
 
 ### Development environment
@@ -194,10 +198,12 @@ uv run radon mi src/llmdebug -s
 uv run xenon --max-absolute C --max-modules C --max-average B src/llmdebug
 ```
 
-### Docs drift
+### Documentation checks and preview
 
 ```bash
 just docs-check    # check for auto-generated block drift + changelog consistency
+just docs-build    # build the site and check local links and anchors
+just docs-serve    # preview the site at http://127.0.0.1:8000/tracegate/
 just docs-sync     # refresh auto-generated blocks (evals case inventory, etc.)
 just dependency-sync   # verify dev dependency list sync in pyproject.toml
 
@@ -263,7 +269,7 @@ llmdebug frames previous -i 0        # crash frame from previous snapshot
 llmdebug frames '#3' -i 2            # frame 2 from snapshot #3
 
 llmdebug diff                         # compare latest vs previous
-llmdebug diff #2 #1                   # compare by list index
+llmdebug diff '#2' '#1'               # compare by list index
 llmdebug diff old.json new.json       # compare specific files
 llmdebug diff --json                  # output diff as JSON
 
@@ -723,6 +729,18 @@ pueue follow <task_id>
 ---
 
 ## 10. Results & Analysis
+
+### Reproduce the archived ISSRE counts
+
+First [download and verify the data](replication.md#get-the-data).
+These commands read `analysis/data.zip` directly.
+
+```bash
+python3 analysis/reproduce.py --inventory
+python3 analysis/reproduce.py --example
+python3 analysis/reproduce.py
+python3 analysis/reproduce.py --ablations
+```
 
 ### Per-run summary
 

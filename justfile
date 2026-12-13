@@ -143,6 +143,15 @@ docs-sync:
 docs-check:
     uv run ${PYTHON_VERSION:+--python "$PYTHON_VERSION"} python -m evals.doc_sync --check
 
+# Build the public site and check rendered links using the isolated docs lockfile
+docs-build:
+    uv run --locked --script scripts/docs_site.py
+
+# Preview the built site locally at the same subpath used by GitHub Pages
+docs-serve: docs-build
+    @echo "Open http://127.0.0.1:8000/tracegate/"
+    uv run --no-project --python 3.13 python -m http.server 8000 --bind 127.0.0.1 --directory build/docs
+
 # Base-repair eval run using the pinned template defaults (legacy recipe name kept for compatibility)
 eval-traceback-only run_id:
     bash evals/docker/run_eval_docker.sh --patcher openai --openai-base-url "${OPENAI_BASE_URL:-http://127.0.0.1:12000/v1}" --config evals/configs/openai_base_repair.latest.toml --run-id {{run_id}}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 220" role="img" aria-labelledby="title description">
+  <title id="title">How TraceGate controls evidence</title>
+  <desc id="description">A failure provides a traceback, local values and frames. The policy controls what to reveal and the attempt budget. The backend proposes a patch. Test results inform the next decision.</desc>
+  <style>
+    .paper { fill: #f3f6f5 }
+    svg { color: #17364a }
+    text { font-family: system-ui, sans-serif; font-size: 16px; fill: currentColor }
+    .heading { font-size: 20px; font-weight: 680 }
+    .accent { fill: #006c60; font-weight: 650 }
+    .faint { stroke: #89a0ac }
+    .selected { stroke: #007765 }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #152c39 }
+      svg { color: #ecf4f4 }
+      .accent { fill: #79e1c4 }
+      .faint { stroke: #93afbf }
+      .selected { stroke: #66d9ba }
+    }
+  </style>
+  <rect class="paper" width="100%" height="100%" rx="10"/>
+  <text x="24" y="37" class="heading">Failure</text>
+  <text x="24" y="77">Traceback</text>
+  <text x="24" y="111" class="accent">Local values</text>
+  <text x="24" y="145">Stack frames</text>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M142 71h23c20 0 14 23 39 23m-62 45h23c20 0 14-23 39-23" class="faint"/>
+    <path d="M142 105h98m-8-7 8 7-8 7" class="selected"/>
+    <path d="M223 66h-10v78h10" stroke="currentColor"/>
+  </g>
+  <text x="262" y="37" class="heading">TraceGate</text>
+  <text x="262" y="77">Choose evidence</text>
+  <text x="262" y="111" class="accent">Set budget</text>
+  <path d="M264 139h121" class="faint" stroke-width="2"/>
+  <path d="M264 139h66" class="selected" stroke-width="4"/>
+  <circle cx="330" cy="139" r="6" class="accent"/>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M410 105h47m-8-7 8 7-8 7" class="selected"/>
+    <path d="M558 154v17q0 17-17 17H330q-17 0-17-17v-8m-7 8 7-8 7 8" class="faint"/>
+  </g>
+  <text x="481" y="37" class="heading">Repair and test</text>
+  <text x="481" y="77">Backend patches</text>
+  <text x="481" y="111" class="accent">Harness tests</text>
+  <text x="481" y="145">Record result</text>
+  <text x="23" y="194">Test feedback for the next decision</text>
+</svg>

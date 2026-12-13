@@ -1,0 +1,173 @@
+/* Quiet paper tones, with the same ink and teal as the diagrams. */
+:root {
+  --md-text-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --md-code-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --tg-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+[data-md-color-scheme="default"] {
+  color-scheme: light;
+  --md-default-bg-color: #fdfcf9;
+  --md-default-fg-color: #243b49;
+  --md-default-fg-color--light: #50636e;
+  --md-default-fg-color--lighter: #687b83;
+  --md-default-fg-color--lightest: #dce5e4;
+  --md-typeset-color: #243b49;
+  --md-code-bg-color: #eff3f3;
+  --md-code-fg-color: #17364a;
+  --md-code-hl-number-color: #ad3421;
+  --md-code-hl-special-color: #993459;
+  --md-code-hl-constant-color: #6047a1;
+  --md-code-hl-function-color: #814480;
+  --md-code-hl-keyword-color: #2857a1;
+  --md-code-hl-string-color: #14674d;
+  --md-primary-fg-color: #123548;
+  --md-primary-bg-color: #fdfcf9;
+  --md-accent-fg-color: #005e53;
+  --md-typeset-a-color: #006c60;
+  --tg-ink: #123548;
+  --tg-tint: #eaf3f1;
+  --tg-focus: #ab490a;
+}
+
+[data-md-color-scheme="slate"] {
+  color-scheme: dark;
+  --md-default-bg-color: #10232f;
+  --md-default-fg-color: #dbe8eb;
+  --md-default-fg-color--light: #b7cbd3;
+  --md-default-fg-color--lighter: #97afb9;
+  --md-default-fg-color--lightest: #324c5b;
+  --md-typeset-color: #dbe8eb;
+  --md-code-bg-color: #1a3444;
+  --md-code-fg-color: #e1efef;
+  --md-code-hl-number-color: #ffa58e;
+  --md-code-hl-special-color: #f99fc3;
+  --md-code-hl-constant-color: #c4b5ff;
+  --md-code-hl-function-color: #ecaaed;
+  --md-code-hl-keyword-color: #92beff;
+  --md-code-hl-string-color: #7de6bd;
+  --md-primary-fg-color: #8fe6d2;
+  --md-primary-bg-color: #10232f;
+  --md-accent-fg-color: #a0f4e0;
+  --md-typeset-a-color: #78dfc4;
+  --tg-ink: #f1f5f2;
+  --tg-tint: #1b3842;
+  --tg-focus: #ffc286;
+}
+
+::selection { color: #122f42; background: #acebdc; }
+:focus-visible { outline: 3px solid var(--tg-focus) !important; outline-offset: 3px; }
+
+.md-header, .md-tabs {
+  background: var(--md-default-bg-color);
+  color: var(--tg-ink);
+  box-shadow: none;
+}
+
+.md-tabs { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+.md-header__topic:first-child { font: bold 1.28rem/2.4rem var(--tg-serif); letter-spacing: -.03em; }
+.md-header__button.md-logo img { width: 1.65rem; height: 1.65rem; }
+.md-tabs__link { opacity: 1; font-weight: 550; }
+.md-tabs__item--active .md-tabs__link {
+  color: var(--md-typeset-a-color);
+  font-weight: 700;
+}
+
+.md-typeset {
+  font-size: .83rem;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset h1, .md-typeset h2 {
+  font-family: var(--tg-serif);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  color: var(--tg-ink);
+  line-height: 1.13;
+  text-wrap: balance;
+}
+
+.md-typeset h1 { font-size: clamp(1.75rem, 3.2vw, 2.45rem); margin-bottom: .48em; }
+.md-typeset h2 { font-size: 1.46rem; margin-top: 1.75em; margin-bottom: .48em; }
+.md-typeset h3 { font-size: 1.02rem; font-weight: 670; }
+.md-typeset h1 + p { font-size: .95rem; line-height: 1.58; }
+.md-typeset :is(p, li, th, td) a:not(.md-button, .headerlink) {
+  text-decoration: underline;
+  text-underline-offset: .17em;
+  text-decoration-thickness: .06em;
+}
+.md-typeset :is(p, li, th, td) a:hover { text-decoration-thickness: .13em; }
+.md-typeset :is(p, ul, ol) { max-width: 72ch; }
+.md-typeset img[src$=".svg"] { display: block; width: 100%; margin: 1.4rem auto; }
+.md-typeset pre > code { font-size: .72rem; line-height: 1.55; }
+.md-typeset pre { border: 1px solid var(--md-default-fg-color--lightest); border-radius: .35rem; }
+.md-typeset code { font-variant-ligatures: none; }
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  font-size: .76rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--md-default-bg-color);
+}
+.md-typeset table:not([class]) th { background: var(--tg-tint); color: var(--tg-ink); }
+.md-typeset .md-typeset__table { display: block; }
+.md-typeset blockquote {
+  background: var(--tg-tint);
+  border: none;
+  padding: .3em 1em;
+  margin-inline: 0;
+  color: var(--md-default-fg-color);
+}
+.md-nav__link { line-height: 1.48; }
+.md-nav__link--active { font-weight: 680; }
+.md-nav__item .md-nav__link--active { color: var(--md-typeset-a-color); }
+
+@media (max-width: 76.24em) {
+  .md-header { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+}
+
+.md-typeset .md-clipboard { color: var(--md-default-fg-color--light); }
+.md-typeset .md-clipboard:is(:hover, :focus) { color: var(--md-accent-fg-color); }
+
+@media screen and (max-width: 59.984375em) {
+  /* Keep the table of contents beside search, clear of the article. */
+  .md-header__inner { padding-right: 2.45rem; }
+  .md-sidebar--secondary { top: .22rem; right: .42rem; bottom: auto; z-index: 5; }
+  .md-sidebar--secondary .md-sidebar-button {
+    color: var(--tg-ink);
+    box-shadow: none;
+    background: transparent;
+  }
+  .md-sidebar--secondary .md-sidebar-button:is(:focus, :hover) {
+    background: var(--tg-tint);
+    color: var(--md-accent-fg-color);
+  }
+  .md-sidebar--secondary .md-sidebar__inner { top: 2.45rem; bottom: auto; max-height: 65vh; }
+  .md-sidebar--secondary #__toc:not(:checked) ~ .md-sidebar__inner { visibility: hidden; }
+  #__drawer:checked ~ .md-container .md-sidebar--secondary,
+  #__search:checked ~ .md-container .md-sidebar--secondary { visibility: hidden; }
+}
+
+@media (max-width: 22.5em) {
+  .md-header__topic:first-child { font-size: .96rem; }
+}
+
+@media (max-width: 44.99em) {
+  .md-typeset { font-size: .86rem; }
+  .md-typeset h2 { font-size: 1.32rem; }
+  .md-typeset table:not([class]) :is(td, th) { min-width: 4.1em; padding: .65em; }
+  .md-typeset img[src$=".svg"] { margin-block: 1em; }
+}
+
+@media (max-width: 35em) {
+  .md-typeset img[src$="/disclosure.svg"] {
+    content: url("disclosure-small.svg");
+    aspect-ratio: 334 / 237;
+  }
+}
+
+@media print {
+  .md-typeset { font-size: 10.5pt; }
+  .md-typeset pre, .md-typeset table, .md-typeset img { break-inside: avoid; }
+}

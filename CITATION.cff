@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+type: software
+title: TraceGate
+message: >-
+  This citation identifies the archived camera-ready software. For the ASE tool
+  paper, ISSRE study, evaluation data and screencast, see docs/publications.md.
+  Record the Git revision as well if you use a newer checkout.
+authors:
+  - family-names: Schuler
+    given-names: Nicolas
+version: v0.1
+date-released: 2026-07-28
+commit: 06a5eb5be11172d72849d33bcaeb6f7ec422ac8c
+doi: 10.5281/zenodo.21649732
+repository-code: https://github.com/NicolasSchuler/tracegate
+url: https://zenodo.org/records/21649732
+license: MIT
