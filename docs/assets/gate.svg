@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="gate-title">
+  <title id="gate-title">TraceGate</title>
+  <rect width="32" height="32" rx="6" fill="#fff4e4"/>
+  <path fill="#103b4d" fill-rule="evenodd" d="M6 22V10h3a7 7 0 0 1 14 0h3v12Z
+    M8 20h16v-7h-2v5h-2v-8a4 4 0 0 0-8 0v8h-2v-5H8Z
+    M4 24h24v2H4Z M2 28h28v2H2Z"/>
+  <circle cx="16" cy="11" r="2.5" fill="#ffad54"/>
+  <path fill="#39cda3" d="M13 17c7 0 8 3 5 5s-2 4 5 8H8c0-6 8-7 8-10 0-1-1-2-3-3Z"/>
+</svg>

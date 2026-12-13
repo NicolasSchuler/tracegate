@@ -23,6 +23,7 @@ full `docs/` tree.
 | [Testing Guide](testing-guide.md) | Test organization, workflows, fixtures, and CI guidance |
 | [Quality Map](quality-map.md) | Which checks are blocking for package code vs staged for eval code |
 | [Architecture](architecture.md) | Capture pipeline, module boundaries, and design decisions |
+| [TraceGate artwork](../logo/README.md) | Vector icons, transparent PNGs, avatars and the project wordmark |
 | [Baseline Adapters](baseline-adapters.md) | Adapter architecture, contract semantics, per-baseline mechanisms, and failure modes |
 
 ### Evals and Local/Docker Ops

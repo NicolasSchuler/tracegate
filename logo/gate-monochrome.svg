@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">TraceGate in one color</title>
+  <g fill="currentColor">
+    <path d="M96 378V173h36v-45h28a97.5 97.5 0 0 1 192 0h28v45h36v205H306
+      Q322 363 322 346H384V218h-12v119h-15V168h-12v169h-24V156a65 65 0 0 0-130 0
+      v181h-24V168h-12v169h-15V218h-12v128h117c-16 9-44 16-70 32Z"/>
+    <path d="M72 421v-27a7 7 0 0 1 7-7h80q-19 14-31 34Z
+      M282 421q-17-16 12-34h139a7 7 0 0 1 7 7v27Z
+      M44 465v-28a7 7 0 0 1 7-7h73q-7 16-7 35Z
+      M304 430h157a7 7 0 0 1 7 7v28h-87c-23-17-52-24-77-35Z"/>
+    <circle cx="256" cy="164" r="36"/>
+    <path d="M208 311c78 0 115 25 100 49-9 16-44 25-44 45 0 26 54 35 96 60H128
+      c0-57 52-80 95-97 61-23 49-47-15-57Z"/>
+  </g>
+</svg>

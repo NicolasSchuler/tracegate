@@ -1,4 +1,6 @@
-<h1 align="center">TraceGate</h1>
+<h1 align="center">
+  <img src="docs/assets/tracegate.svg" width="345" alt="TraceGate">
+</h1>
 
 <p align="center">Structured debug snapshots for LLM-assisted debugging.</p>
 
